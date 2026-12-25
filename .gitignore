@@ -1,0 +1,18 @@
+# Secrets
+riot_api_key.txt
+*api_key*.txt
+.env
+.env.*
+
+# Personal settings (copy config.example.json to config.json)
+config.json
+
+# Match databases: heavy, and they contain player identifiers
+*.sqlite
+*.sqlite-*
+*.db
+
+__pycache__/
+*.pyc
+venv/
+.venv/
