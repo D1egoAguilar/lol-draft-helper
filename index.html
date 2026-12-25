@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi Draft Helper</title>
+<style>
+  :root {
+    --bg: #0d1117; --panel: #161b22; --panel2: #1f2630; --line: #2b3440;
+    --text: #e6edf3; --muted: #8b98a8; --gold: #c8aa6e; --good: #3fb950; --bad: #f85149; --mid: #d29922;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  h1 { font-size: 18px; margin: 0; color: var(--gold); letter-spacing: .5px; }
+  .tabs { display: flex; gap: 4px; }
+  .tab { background: none; border: 1px solid var(--line); color: var(--muted); padding: 6px 14px; border-radius: 6px; cursor: pointer; font: inherit; }
+  .tab.on { color: var(--text); border-color: var(--gold); background: var(--panel2); }
+  .status { margin-left: auto; color: var(--muted); font-size: 12px; text-align: right; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); margin-right: 6px; }
+  .dot.live { background: var(--good); box-shadow: 0 0 8px var(--good); }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 320px 1fr; gap: 20px; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin: 0 0 10px; }
+  .side > .panel + .panel { margin-top: 14px; }
+  select, input { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; width: 100%; }
+  .chips { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .chip { display: flex; align-items: center; gap: 8px; background: var(--panel2); border-radius: 6px; padding: 4px 6px; }
+  .chip img { width: 28px; height: 28px; border-radius: 4px; }
+  .chip .n { flex: 1; }
+  .chip select { width: auto; padding: 2px 4px; font-size: 12px; }
+  .chip button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 16px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+  .rec { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .rec.top1 { border-color: var(--gold); }
+  .rec img { width: 56px; height: 56px; border-radius: 8px; }
+  .rec .name { font-size: 16px; font-weight: 600; }
+  .rec .wr { font-size: 26px; font-weight: 700; text-align: right; }
+  .rec .wr small { display: block; font-size: 11px; font-weight: 400; color: var(--muted); }
+  .conf { font-size: 11px; padding: 1px 7px; border-radius: 10px; margin-left: 8px; border: 1px solid var(--line); color: var(--muted); }
+  .conf.alta { color: var(--good); border-color: var(--good); }
+  .conf.media { color: var(--mid); border-color: var(--mid); }
+  .conf.baja { color: var(--bad); border-color: var(--bad); }
+  .reasons { margin-top: 6px; font-size: 12.5px; color: var(--muted); display: grid; grid-template-columns: 1fr auto auto; gap: 1px 12px; }
+  .reasons .v { text-align: right; font-variant-numeric: tabular-nums; }
+  .pos { color: var(--good); } .neg { color: var(--bad); }
+  .section-title { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin: 18px 0 10px; }
+  .notice { background: var(--panel2); border-left: 3px solid var(--gold); padding: 10px 12px; border-radius: 6px; color: var(--muted); margin-bottom: 14px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔ Mi Draft Helper</h1>
+  <div class="tabs">
+    <button class="tab on" data-mode="live">En vivo</button>
+    <button class="tab" data-mode="manual">Manual</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="status">Conectando…</span><br><span id="dbinfo"></span></div>
+</header>
+
+<main>
+  <div class="side">
+    <div class="panel">
+      <h2>Tu rol</h2>
+      <select id="role"></select>
+      <div id="liveRoleNote" class="empty"></div>
+    </div>
+    <div class="panel">
+      <h2>Rivales</h2>
+      <input id="enemyInput" list="champList" placeholder="Agregar campeón rival…" class="manual-only">
+      <div class="chips" id="enemies"></div>
+    </div>
+    <div class="panel">
+      <h2>Aliados</h2>
+      <input id="allyInput" list="champList" placeholder="Agregar campeón aliado…" class="manual-only">
+      <div class="chips" id="allies"></div>
+    </div>
+    <div class="panel">
+      <h2>Bans / no disponibles</h2>
+      <input id="banInput" list="champList" placeholder="Agregar ban…" class="manual-only">
+      <div class="chips" id="bans"></div>
+    </div>
+  </div>
+
+  <div>
+    <div id="notice" class="notice hidden"></div>
+    <div class="section-title">Tu pool, de mejor a peor para este draft</div>
+    <div id="recs"></div>
+    <div class="section-title" id="extraTitle">Fuera de tu pool (por si acaso)</div>
+    <div id="extra"></div>
+  </div>
+</main>
+<datalist id="champList"></datalist>
+
+<script>
+const $ = s => document.querySelector(s);
+let mode = "live", version = null, champs = [], byName = {}, roles = [];
+const manual = { role: "TOP", enemies: [], allies: [], banned: [], enemyRoles: {} };
+let lastLive = "";
+
+const icon = key => version ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/champion/${key}.png` : "";
+const keyOf = id => (champs.find(c => c.champ === id) || {}).key || "";
+const fmt = (v, signed) => (signed && v > 0 ? "+" : "") + v.toFixed(1) + "%";
+
+async function init() {
+  const info = await (await fetch("/api/info")).json();
+  version = info.version; roles = info.roles;
+  champs = await (await fetch("/api/champions")).json();
+  champs.forEach(c => byName[c.name.toLowerCase()] = c.champ);
+  $("#champList").innerHTML = champs.map(c => `<option value="${c.name}">`).join("");
+  $("#role").innerHTML = `<option value="">Automático (el que te asignen)</option>` +
+    roles.map(r => `<option value="${r.id}">${r.es}${info.pool[r.id].length ? "" : " (pool vacío)"}</option>`).join("");
+  const pat = info.patches.length ? `parches ${info.patches.join(", ")}` : "sin datos aún";
+  $("#dbinfo").textContent = `${info.matches.toLocaleString()} partidas Diamante+ · ${pat} · ${info.my_games} tuyas`;
+  if (!info.matches) notice("Todavía no hay partidas en la base. Corre <b>recolectar.bat</b> un rato (mientras más horas, mejores datos).");
+  setMode("live");
+  setInterval(() => { if (mode === "live") pollLive(); }, 2000);
+}
+
+function notice(html) { const n = $("#notice"); n.innerHTML = html || ""; n.classList.toggle("hidden", !html); }
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.mode === m));
+  document.querySelectorAll(".manual-only").forEach(e => e.classList.toggle("hidden", m !== "manual"));
+  $("#role").options[0].hidden = m === "manual";
+  if (m === "manual") { if (!$("#role").value) $("#role").value = manual.role; runManual(); }
+  else { $("#role").value = ""; lastLive = ""; pollLive(); }
+}
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => setMode(t.dataset.mode));
+$("#role").onchange = () => { if (mode === "manual") { manual.role = $("#role").value; runManual(); } else { lastLive = ""; pollLive(); } };
+
+function addFrom(input, list) {
+  const id = byName[input.value.trim().toLowerCase()];
+  if (id && !list.includes(id)) { list.push(id); runManual(); }
+  input.value = "";
+}
+$("#enemyInput").onchange = e => addFrom(e.target, manual.enemies);
+$("#allyInput").onchange = e => addFrom(e.target, manual.allies);
+$("#banInput").onchange = e => addFrom(e.target, manual.banned);
+
+async function runManual() {
+  const body = { role: manual.role, enemies: manual.enemies, banned: manual.banned,
+    allies: manual.allies.map(c => ({ champ: c })), enemy_roles: manual.enemyRoles };
+  const r = await (await fetch("/api/manual", { method: "POST", body: JSON.stringify(body) })).json();
+  setStatus(false, "Modo manual");
+  render(r);
+}
+
+async function pollLive() {
+  let r;
+  try { r = await (await fetch("/api/live" + ($("#role").value ? "?role=" + $("#role").value : ""))).json(); }
+  catch { setStatus(false, "La app se cerró"); return; }
+  const sig = JSON.stringify(r); if (sig === lastLive) return; lastLive = sig;
+  if (r.status === "sin_cliente") { setStatus(false, "No encuentro el cliente de LoL abierto"); render(null); return; }
+  if (r.status === "sin_draft") { setStatus(true, "Cliente conectado · esperando champ select"); render(null); return; }
+  if (r.error) { setStatus(false, "Error: " + r.error); return; }
+  setStatus(true, "En champ select");
+  $("#liveRoleNote").textContent = r.assigned ? `Te asignaron: ${roles.find(x => x.id === r.assigned)?.es}` : "Sin rol asignado (normal/blind): elige uno arriba";
+  render(r);
+}
+
+function setStatus(live, txt) { $("#dot").classList.toggle("live", live); $("#status").textContent = txt; }
+
+function chip(c, opts = {}) {
+  const roleSel = opts.roleSelect ? `<select data-c="${c.champ}">${roles.map(r => `<option value="${r.id}" ${r.id === c.pos ? "selected" : ""}>${r.es}</option>`).join("")}</select>` :
+    (c.pos_es ? `<span class="conf">${c.pos_es}</span>` : "");
+  const rm = opts.remove ? `<button data-rm="${c.champ}" title="Quitar">×</button>` : "";
+  return `<div class="chip"><img src="${icon(keyOf(c.champ))}" alt=""><span class="n">${c.name}</span>${roleSel}${rm}</div>`;
+}
+
+function render(r) {
+  const isManual = mode === "manual";
+  if (!r) {
+    ["#enemies", "#allies", "#bans", "#recs", "#extra"].forEach(s => $(s).innerHTML = "");
+    $("#recs").innerHTML = `<div class="empty">Cuando entres a champ select, aquí aparecen tus campeones ordenados. También puedes usar el modo <b>Manual</b> para probar drafts.</div>`;
+    $("#extraTitle").classList.add("hidden");
+    return;
+  }
+  $("#enemies").innerHTML = r.enemies.length ? r.enemies.map(c => chip(c, { roleSelect: isManual, remove: isManual })).join("") :
+    `<div class="empty">Aún no hay picks rivales</div>`;
+  $("#allies").innerHTML = r.allies.length ? r.allies.map(c => chip(c, { remove: isManual })).join("") : `<div class="empty">—</div>`;
+  $("#bans").innerHTML = r.banned.length ? r.banned.map(c => chip(c, { remove: isManual })).join("") : `<div class="empty">—</div>`;
+  if (isManual) {
+    $("#enemies").querySelectorAll("select").forEach(s => s.onchange = () => { manual.enemyRoles[s.dataset.c] = s.value; runManual(); });
+    [["#enemies", manual.enemies], ["#allies", manual.allies], ["#bans", manual.banned]].forEach(([sel, list]) =>
+      $(sel).querySelectorAll("[data-rm]").forEach(b => b.onclick = () => {
+        const id = +b.dataset.rm; list.splice(list.indexOf(id), 1); delete manual.enemyRoles[id]; runManual(); }));
+  }
+  $("#recs").innerHTML = r.recs.length ? r.recs.map((x, i) => card(x, i === 0)).join("") :
+    `<div class="empty">No tienes campeones en tu pool para ${r.role_es} (o todos están baneados/elegidos). Edita <b>config.json</b>.</div>`;
+  $("#extraTitle").classList.toggle("hidden", !r.extra.length);
+  $("#extra").innerHTML = r.extra.map(x => card(x, false)).join("");
+}
+
+function card(x, best) {
+  const confTxt = { alta: "muchos datos", media: "datos suficientes", baja: "pocos datos", "sin rival": "sin rival de línea aún" }[x.confidence];
+  const rows = x.reasons.map(z => {
+    let v;
+    if (z.kind === "base" || z.kind === "lane") v = fmt(z.val);
+    else if (z.kind === "me") v = `${fmt(z.val)} <span class="${z.delta >= 0 ? "pos" : "neg"}">(${fmt(z.delta, true)})</span>`;
+    else v = `<span class="${z.delta >= 0 ? "pos" : "neg"}">${fmt(z.delta, true)}</span>`;
+    return `<span>${z.txt}</span><span class="v">${v}</span><span class="v">${z.games.toLocaleString()} part.</span>`;
+  }).join("");
+  const color = x.pred >= 52 ? "pos" : x.pred < 48 ? "neg" : "";
+  return `<div class="rec ${best ? "top1" : ""}">
+    <img src="${icon(x.key)}" alt="">
+    <div><div class="name">${x.name}<span class="conf ${x.confidence.replace(" ", "")}">${confTxt}</span></div>
+      <div class="reasons">${rows}</div></div>
+    <div class="wr ${color}">${x.pred.toFixed(1)}%<small>winrate estimado</small></div>
+  </div>`;
+}
+
+init();
+</script>
+</body>
+</html>

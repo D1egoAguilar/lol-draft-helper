@@ -1,0 +1,22 @@
+{
+  "api_key_file": "riot_api_key.txt",
+  "platform": "la1",
+  "routing": "americas",
+  "tiers": ["CHALLENGER", "GRANDMASTER", "MASTER", "DIAMOND"],
+  "queue": 420,
+  "patches_to_use": 2,
+  "days_back": 21,
+  "matches_per_player": 20,
+  "accounts": [
+    {"game_name": "YourRiotName", "tag_line": "TAG"}
+  ],
+  "pool": {
+    "TOP": ["Ornn", "Darius", "Gnar", "Fiora"],
+    "JUNGLE": ["Lee Sin", "Vi"],
+    "MIDDLE": ["Ahri", "Yasuo", "Hwei"],
+    "BOTTOM": ["Jinx", "Ezreal"],
+    "UTILITY": ["Thresh", "Braum", "Velkoz"]
+  },
+  "league_install_dir": "C:\\Riot Games\\League of Legends",
+  "port": 8765
+}
